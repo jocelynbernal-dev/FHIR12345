@@ -92,7 +92,15 @@
     </section>
 
     <section id="record" class="mt-4" hidden>
-      <section class="card summary-card shadow-sm border-0 mb-3 patient-info-card">
+      <nav id="section-navigation" class="d-flex flex-wrap gap-2 mb-3" aria-label="Health summary sections">
+        <a class="btn btn-outline-primary" href="#patient-section">Patient</a>
+        <a class="btn btn-outline-primary" href="#problems-section">Problems</a>
+        <a class="btn btn-outline-primary" href="#care-plans-section">Care Plans</a>
+        <a class="btn btn-outline-primary" href="#my-notes-section">My Notes</a>
+        <a class="btn btn-outline-primary" href="#share-section">Share</a>
+      </nav>
+
+      <section id="patient-section" class="card summary-card shadow-sm border-0 mb-3 patient-info-card" aria-label="Patient information">
         <div class="card-body">
           <div class="row g-4">
             <div class="col-12 col-md-3 patient-info-item">
@@ -116,7 +124,7 @@
       </section>
 
       <div class="row g-3 mb-3">
-        <div class="col-12"><section class="card summary-card shadow-sm border-0"><div class="card-body"><h2 class="section-title">Problems</h2><div class="table-responsive"><table class="table table-striped table-hover align-middle mb-0"><thead class="table-light"><tr>
+        <div class="col-12"><section id="problems-section" class="card summary-card shadow-sm border-0"><div class="card-body"><h2 class="section-title">Problems</h2><div class="table-responsive"><table class="table table-striped table-hover align-middle mb-0"><thead class="table-light"><tr>
           <th scope="col">Problems/Conditions</th>
           <th scope="col">
             <div class="d-inline-flex align-items-center gap-1">
@@ -141,7 +149,7 @@
             </div>
           </th>
         </tr></thead><tbody id="problems"><tr><td colspan="3" class="text-secondary">Loading…</td></tr></tbody></table></div></div></section></div>
-        <div class="col-12"><section class="card summary-card shadow-sm border-0"><div class="card-body"><h2 class="section-title">Care Plans</h2><div class="table-responsive"><table class="table table-striped table-hover align-middle mb-0"><thead class="table-light"><tr><th scope="col">Category</th><th scope="col">Reason</th><th scope="col">Activity</th><th scope="col">
+        <div class="col-12"><section id="care-plans-section" class="card summary-card shadow-sm border-0"><div class="card-body"><h2 class="section-title">Care Plans</h2><div class="table-responsive"><table class="table table-striped table-hover align-middle mb-0"><thead class="table-light"><tr><th scope="col">Category</th><th scope="col">Reason</th><th scope="col">Activity</th><th scope="col">
           <div class="d-inline-flex align-items-center gap-1">
             <span>Period</span>
             <select id="care-plan-period-year-filter" class="status-filter-arrow" aria-label="Filter care plans by period year" title="Filter by period year">
@@ -151,7 +159,7 @@
         </th><th scope="col"><div class="d-inline-flex align-items-center gap-1"><span>Status</span><select id="care-plan-status-filter" class="status-filter-arrow" aria-label="Filter care plans by status" title="Filter by status"><option value="">All statuses</option><option value="not-started">Not Started</option><option value="scheduled">Scheduled</option><option value="in-progress">In Progress</option><option value="on-hold">On Hold</option><option value="completed">Completed</option><option value="cancelled">Cancelled</option><option value="stopped">Stopped</option><option value="unknown">Unknown</option><option value="entered-in-error">Entered in Error</option></select></div></th></tr></thead><tbody id="care-plans"><tr><td colspan="5" class="text-secondary">Loading…</td></tr></tbody></table></div></div></section></div>
       </div>
 
-      <section class="card shadow-sm border-0 mb-3" aria-labelledby="my-notes-heading">
+      <section id="my-notes-section" class="card shadow-sm border-0 mb-3" aria-labelledby="my-notes-heading">
         <div class="card-body p-4">
           <h2 class="section-title" id="my-notes-heading">My Notes</h2>
           <label class="form-label" for="my-notes">Write any current problems/conditions that you want to discuss with your care team at your next appointment.</label>
@@ -161,7 +169,7 @@
         </div>
       </section>
 
-      <section class="card shadow-sm border-0 mb-3">
+      <section id="share-section" class="card shadow-sm border-0 mb-3">
         <div class="card-body p-4"><h2 class="section-title">Share your summary</h2>
         <p class="text-secondary">Creates a SMART Health Link and hosts the encrypted summary on the public SHL demo server so you can scan right away.</p>
         <p><button id="share" class="btn btn-primary" type="button">Create SMART Health Link</button></p>
