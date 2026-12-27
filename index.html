@@ -137,7 +137,7 @@
             </div>
           </th>
         </tr></thead><tbody id="problems"><tr><td colspan="3" class="text-secondary">Loading…</td></tr></tbody></table></div></div></section></div>
-        <div class="col-12"><section class="card summary-card shadow-sm border-0"><div class="card-body"><h2 class="section-title">Care plans</h2><div class="table-responsive"><table class="table table-striped table-hover align-middle mb-0"><thead class="table-light"><tr><th scope="col">Category</th><th scope="col">Reason</th><th scope="col">Activity</th><th scope="col">Period</th><th scope="col">Clinical status</th></tr></thead><tbody id="care-plans"><tr><td colspan="5" class="text-secondary">Loading…</td></tr></tbody></table></div></div></section></div>
+        <div class="col-12"><section class="card summary-card shadow-sm border-0"><div class="card-body"><h2 class="section-title">Care plans</h2><div class="table-responsive"><table class="table table-striped table-hover align-middle mb-0"><thead class="table-light"><tr><th scope="col">Category</th><th scope="col">Reason</th><th scope="col">Activity</th><th scope="col">Period</th><th scope="col"><div class="d-inline-flex align-items-center gap-1"><span>Status</span><select id="care-plan-status-filter" class="status-filter-arrow" aria-label="Filter care plans by status" title="Filter by status"><option value="">All statuses</option><option value="not-started">Not Started</option><option value="scheduled">Scheduled</option><option value="in-progress">In Progress</option><option value="on-hold">On Hold</option><option value="completed">Completed</option><option value="cancelled">Cancelled</option><option value="stopped">Stopped</option><option value="unknown">Unknown</option><option value="entered-in-error">Entered in Error</option></select></div></th></tr></thead><tbody id="care-plans"><tr><td colspan="5" class="text-secondary">Loading…</td></tr></tbody></table></div></div></section></div>
       </div>
 
       <section class="card shadow-sm border-0 mb-3">
@@ -443,6 +443,7 @@
 
     function fillCarePlans(items, problems) {
       var tableBody = document.getElementById("care-plans");
+      var statusFilter = document.getElementById("care-plan-status-filter");
       tableBody.textContent = "";
 
       if (!items.length) {
@@ -470,7 +471,8 @@
         periodCell.textContent = carePlanPeriod(carePlan);
         // FHIR R4 CarePlan uses the required workflow field "status";
         // it does not define a separate clinicalStatus element.
-        statusCell.textContent = carePlan.status || "Not recorded";
+        statusCell.textContent = carePlan.status ? carePlan.status.replace(/-/g, " ").replace(/\\b\\w/g, function (letter) { return letter.toUpperCase(); }) : "Not recorded";
+        row.setAttribute("data-care-plan-status", String(carePlan.status || "").toLowerCase());
 
         row.appendChild(categoryCell);
         row.appendChild(reasonCell);
@@ -478,6 +480,18 @@
         row.appendChild(periodCell);
         row.appendChild(statusCell);
         tableBody.appendChild(row);
+      });
+
+      statusFilter.addEventListener("change", filterCarePlans);
+      filterCarePlans();
+    }
+
+    function filterCarePlans() {
+      var selectedStatus = document.getElementById("care-plan-status-filter").value;
+      var rows = document.querySelectorAll("#care-plans tr[data-care-plan-status]");
+      rows.forEach(function (row) {
+        var rowStatus = row.getAttribute("data-care-plan-status");
+        row.hidden = selectedStatus !== "" && rowStatus !== selectedStatus;
       });
     }
 
