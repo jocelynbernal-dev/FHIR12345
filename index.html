@@ -297,8 +297,17 @@
       return { fullUrl: "urn:uuid:" + resource.id, resource: resource };
     }
 
-    function section(title, code, entries) {
-      var section = { title: title, code: loinc(code, title) };
+    function section(title, resourceType, entries) {
+      var section = {
+        title: title,
+        code: {
+          coding: [{
+            system: "http://hl7.org/fhir/resource-types",
+            code: resourceType,
+            display: title
+          }]
+        }
+      };
       if (entries.length) {
         section.entry = entries.map(function (item) { return { reference: item.fullUrl }; });
       } else {
