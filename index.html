@@ -577,8 +577,14 @@
         row.setAttribute("data-period-end", normalizeFhirDate(carePlanPeriodData.end, true));
         // FHIR R4 CarePlan uses the required workflow field "status";
         // it does not define a separate clinicalStatus element.
-        statusCell.textContent = carePlan.status ? carePlan.status.replace(/-/g, " ").replace(/\b\w/g, function (letter) { return letter.toUpperCase(); }) : "Not recorded";
-        row.setAttribute("data-care-plan-status", String(carePlan.status || "").toLowerCase());
+        var normalizedCarePlanStatus = String(carePlan.status || "").toLowerCase();
+        if (normalizedCarePlanStatus === "active") {
+          normalizedCarePlanStatus = "in-progress";
+        }
+        statusCell.textContent = normalizedCarePlanStatus
+          ? normalizedCarePlanStatus.replace(/-/g, " ").replace(/\b\w/g, function (letter) { return letter.toUpperCase(); })
+          : "Not recorded";
+        row.setAttribute("data-care-plan-status", normalizedCarePlanStatus);
 
         row.appendChild(categoryCell);
         row.appendChild(reasonCell);
