@@ -155,7 +155,8 @@
           <h2 class="section-title" id="my-notes-heading">My Notes</h2>
           <label class="form-label" for="my-notes">Write any current problems that you want to discuss with your care team at your next appointment.</label>
           <textarea id="my-notes" class="form-control" rows="5" placeholder="Enter your notes here..." aria-describedby="my-notes-help"></textarea>
-          <div id="my-notes-help" class="form-text">These notes are for your reference and are not saved to your medical record.</div>
+          <div id="my-notes-help" class="form-text">Your notes are saved in this browser for this patient only. They are not sent to your medical record.</div>
+          <div id="my-notes-save-status" class="form-text text-success" role="status" aria-live="polite"></div>
         </div>
       </section>
 
@@ -178,6 +179,13 @@
     var params = new URLSearchParams(location.search);
     var cameBackFromAuth = params.has("code") || params.has("error") || params.has("state");
     var summary = null;
+    var notesStorageKey = null;
+
+    // Save notes locally as the patient types. The key is patient-specific,
+    // and localStorage is intentionally separate from the FHIR record.
+    var notesField = document.getElementById("my-notes");
+    var notesSaveStatus = document.getElementById("my-notes-save-status");
+    notesField.addEventListener("input", saveMyNotes);
 
     FHIR.oauth2.ready()
       .then(loadSummary)
@@ -229,12 +237,38 @@
       document.getElementById("record").hidden = false;
       document.getElementById("sign-out").hidden = false;
       var patient = data.patient;
+      loadMyNotes(patient.id);
       document.getElementById("patient-name").textContent = formatName(patient);
       document.getElementById("patient-gender").textContent = patient.gender || "Not recorded";
       document.getElementById("patient-dob").textContent = patient.birthDate || "Not recorded";
       document.getElementById("patient-age").textContent = formatAge(patient.birthDate);
       fillProblems(data.problems);
       fillCarePlans(data.carePlans, data.problems);
+    }
+
+    function loadMyNotes(patientId) {
+      notesStorageKey = "health-empower-notes:" + String(patientId || "unknown");
+      try {
+        notesField.value = localStorage.getItem(notesStorageKey) || "";
+        notesSaveStatus.textContent = notesField.value
+          ? "Your saved notes have been loaded."
+          : "";
+      } catch (error) {
+        notesSaveStatus.className = "form-text text-danger";
+        notesSaveStatus.textContent = "This browser does not allow local note storage. Your notes cannot be saved here.";
+      }
+    }
+
+    function saveMyNotes() {
+      if (!notesStorageKey) return;
+      try {
+        localStorage.setItem(notesStorageKey, notesField.value);
+        notesSaveStatus.className = "form-text text-success";
+        notesSaveStatus.textContent = "Saved on this device.";
+      } catch (error) {
+        notesSaveStatus.className = "form-text text-danger";
+        notesSaveStatus.textContent = "Unable to save notes in this browser. Check your browser storage settings.";
+      }
     }
 
     // SMART Health Link: encrypt the IPS, host it on the public SHL demo API,
