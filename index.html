@@ -47,7 +47,33 @@
     </section>
 
     <section id="record" class="mt-4" hidden>
-      <div class="card summary-card shadow-sm border-0 mb-3"><div class="card-body"><h2 class="section-title">Patient information</h2><p id="identity" class="mb-0"></p></div></div>
+      <section class="card summary-card shadow-sm border-0 mb-3">
+        <div class="card-body">
+          <h2 class="section-title">Patient information</h2>
+          <div class="table-responsive">
+            <table class="table table-striped table-hover align-middle mb-0">
+              <tbody>
+                <tr>
+                  <th scope="row">Name</th>
+                  <td id="patient-name">Not recorded</td>
+                </tr>
+                <tr>
+                  <th scope="row">Sex</th>
+                  <td id="patient-sex">Not recorded</td>
+                </tr>
+                <tr>
+                  <th scope="row">Date of birth</th>
+                  <td id="patient-dob">Not recorded</td>
+                </tr>
+                <tr>
+                  <th scope="row">Age</th>
+                  <td id="patient-age">Not recorded</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </section>
 
       <div class="row g-3 mb-3">
         <div class="col-12 col-lg-6"><section class="card summary-card shadow-sm border-0"><div class="card-body"><h2 class="section-title">Problems</h2><ul id="problems" class="health-list list-group list-group-flush"></ul></div></section></div>
@@ -133,12 +159,10 @@
       document.getElementById("signed-out").hidden = true;
       document.getElementById("record").hidden = false;
       var patient = data.patient;
-      document.getElementById("identity").textContent = [
-        formatName(patient),
-        patient.gender || "gender not recorded",
-        patient.birthDate || "birth date not recorded",
-        formatAge(patient.birthDate)
-      ].join(" · ");
+      document.getElementById("patient-name").textContent = formatName(patient);
+      document.getElementById("patient-sex").textContent = patient.gender || "Not recorded";
+      document.getElementById("patient-dob").textContent = patient.birthDate || "Not recorded";
+      document.getElementById("patient-age").textContent = formatAge(patient.birthDate);
       fillList("problems", data.problems, function (item) { return codeText(item.code); });
       fillList("allergies", data.allergies, function (item) { return codeText(item.code); });
       fillList("medications", data.medications, medicationName);
