@@ -76,7 +76,7 @@
       </section>
 
       <div class="row g-3 mb-3">
-        <div class="col-12 col-lg-6"><section class="card summary-card shadow-sm border-0"><div class="card-body"><h2 class="section-title">Problems</h2><ul id="problems" class="health-list list-group list-group-flush"></ul></div></section></div>
+        <div class="col-12 col-lg-6"><section class="card summary-card shadow-sm border-0"><div class="card-body"><h2 class="section-title">Problems</h2><div class="table-responsive"><table class="table table-striped table-hover align-middle mb-0"><thead><tr><th scope="col">Condition</th><th scope="col">Clinical status</th><th scope="col">Onset date</th></tr></thead><tbody id="problems"><tr><td colspan="3" class="text-secondary">Loading…</td></tr></tbody></table></div></div></section></div>
         <div class="col-12 col-lg-6"><section class="card summary-card shadow-sm border-0"><div class="card-body"><h2 class="section-title">Allergies</h2><ul id="allergies" class="health-list list-group list-group-flush"></ul></div></section></div>
         <div class="col-12 col-lg-6"><section class="card summary-card shadow-sm border-0"><div class="card-body"><h2 class="section-title">Medications</h2><ul id="medications" class="health-list list-group list-group-flush"></ul></div></section></div>
         <div class="col-12 col-lg-6"><section class="card summary-card shadow-sm border-0"><div class="card-body"><h2 class="section-title">Immunizations</h2><ul id="immunizations" class="health-list list-group list-group-flush"></ul></div></section></div>
@@ -163,7 +163,7 @@
       document.getElementById("patient-sex").textContent = patient.gender || "Not recorded";
       document.getElementById("patient-dob").textContent = patient.birthDate || "Not recorded";
       document.getElementById("patient-age").textContent = formatAge(patient.birthDate);
-      fillList("problems", data.problems, problemLine);
+      fillProblems(data.problems);
       fillList("allergies", data.allergies, function (item) { return codeText(item.code); });
       fillList("medications", data.medications, medicationName);
       fillList("immunizations", data.immunizations, function (item) { return codeText(item.vaccineCode); });
@@ -309,18 +309,51 @@
       return (coding && (coding.display || coding.code)) || "";
     }
 
-    function problemLine(resource) {
-      var name = codeText(resource.code) || "Problem";
-      var clinicalStatus = codeText(resource.clinicalStatus) || "Not recorded";
-      var onsetDate = "Not recorded";
+    function fillProblems(items) {
+      var tableBody = document.getElementById("problems");
+      tableBody.textContent = "";
 
-      if (resource.onsetDateTime) {
-        onsetDate = resource.onsetDateTime;
-      } else if (resource.onsetPeriod && resource.onsetPeriod.start) {
-        onsetDate = resource.onsetPeriod.start;
+      if (!items.length) {
+        var emptyRow = document.createElement("tr");
+        var emptyCell = document.createElement("td");
+        emptyCell.colSpan = 3;
+        emptyCell.className = "text-secondary";
+        emptyCell.textContent = "None recorded";
+        emptyRow.appendChild(emptyCell);
+        tableBody.appendChild(emptyRow);
+        return;
       }
 
-      return name + " — Clinical status: " + clinicalStatus + " — Onset date: " + onsetDate;
+      items.forEach(function (resource) {
+        var row = document.createElement("tr");
+        var conditionCell = document.createElement("td");
+        var statusCell = document.createElement("td");
+        var onsetCell = document.createElement("td");
+
+        conditionCell.textContent = codeText(resource.code) || "Problem";
+        statusCell.textContent = codeText(resource.clinicalStatus) || "Not recorded";
+
+        var onset = resource.onsetDateTime
+          || (resource.onsetPeriod && resource.onsetPeriod.start)
+          || "";
+        onsetCell.textContent = formatProblemDate(onset);
+
+        row.appendChild(conditionCell);
+        row.appendChild(statusCell);
+        row.appendChild(onsetCell);
+        tableBody.appendChild(row);
+      });
+    }
+
+    function formatProblemDate(value) {
+      if (!value) return "Not recorded";
+
+      // FHIR date/dateTime values begin with YYYY-MM-DD. Use that calendar
+      // date directly so timezone conversion cannot shift it by one day.
+      var match = String(value).match(/^(\\d{4})-(\\d{2})-(\\d{2})/);
+      if (!match) return "Not recorded";
+
+      return match[2] + "/" + match[3] + "/" + match[1];
     }
 
     function medicationName(resource) {
