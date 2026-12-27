@@ -91,15 +91,19 @@
       <section class="card summary-card shadow-sm border-0 mb-3 patient-info-card">
         <div class="card-body">
           <div class="row g-4">
-            <div class="col-12 col-md-4 patient-info-item">
+            <div class="col-12 col-md-3 patient-info-item">
+              <div class="patient-info-label">Name</div>
+              <div class="patient-info-value" id="patient-name">Not recorded</div>
+            </div>
+            <div class="col-12 col-md-3 patient-info-item">
               <div class="patient-info-label">Gender</div>
               <div class="patient-info-value" id="patient-gender">Not recorded</div>
             </div>
-            <div class="col-12 col-md-4 patient-info-item">
+            <div class="col-12 col-md-3 patient-info-item">
               <div class="patient-info-label">Birth date</div>
               <div class="patient-info-value" id="patient-dob">Not recorded</div>
             </div>
-            <div class="col-12 col-md-4 patient-info-item">
+            <div class="col-12 col-md-3 patient-info-item">
               <div class="patient-info-label">Age</div>
               <div class="patient-info-value" id="patient-age">Not recorded</div>
             </div>
@@ -206,6 +210,7 @@
       document.getElementById("signed-out").hidden = true;
       document.getElementById("record").hidden = false;
       var patient = data.patient;
+      document.getElementById("patient-name").textContent = formatName(patient);
       document.getElementById("patient-gender").textContent = patient.gender || "Not recorded";
       document.getElementById("patient-dob").textContent = patient.birthDate || "Not recorded";
       document.getElementById("patient-age").textContent = formatAge(patient.birthDate);
