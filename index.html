@@ -117,7 +117,14 @@
               </select>
             </div>
           </th>
-          <th scope="col">Onset date</th>
+          <th scope="col">
+            <div class="d-inline-flex align-items-center gap-1">
+              <span>Onset date</span>
+              <select id="onset-year-filter" class="status-filter-arrow" aria-label="Filter problems by onset year" title="Filter by onset year">
+                <option value="">All years</option>
+              </select>
+            </div>
+          </th>
         </tr></thead><tbody id="problems"><tr><td colspan="3" class="text-secondary">Loading…</td></tr></tbody></table></div></div></section></div>
         <div class="col-12"><section class="card summary-card shadow-sm border-0"><div class="card-body"><h2 class="section-title">Care plans</h2><div class="table-responsive"><table class="table table-striped table-hover align-middle mb-0"><thead class="table-light"><tr><th scope="col">Category</th><th scope="col">Reason</th><th scope="col">Activity</th><th scope="col">Period</th><th scope="col">Clinical status</th></tr></thead><tbody id="care-plans"><tr><td colspan="5" class="text-secondary">Loading…</td></tr></tbody></table></div></div></section></div>
       </div>
@@ -318,7 +325,32 @@
     function fillProblems(items) {
       var tableBody = document.getElementById("problems");
       var statusFilter = document.getElementById("clinical-status-filter");
+      var yearFilter = document.getElementById("onset-year-filter");
       tableBody.textContent = "";
+
+      // Build the year choices from the onset dates actually returned by FHIR.
+      var years = Array.from(new Set(items.map(function (resource) {
+        var onset = resource.onsetDateTime
+          || resource.onsetDate
+          || (resource.onsetPeriod && resource.onsetPeriod.start)
+          || "";
+        var match = String(onset).match(/^(\\d{4})-\\d{2}-\\d{2}/);
+        return match ? match[1] : "";
+      }).filter(Boolean))).sort(function (a, b) {
+        return Number(b) - Number(a);
+      });
+
+      yearFilter.textContent = "";
+      var allYearsOption = document.createElement("option");
+      allYearsOption.value = "";
+      allYearsOption.textContent = "All years";
+      yearFilter.appendChild(allYearsOption);
+      years.forEach(function (year) {
+        var option = document.createElement("option");
+        option.value = year;
+        option.textContent = year;
+        yearFilter.appendChild(option);
+      });
 
       if (!items.length) {
         var emptyRow = document.createElement("tr");
@@ -356,6 +388,8 @@
           || (resource.onsetAge && resource.onsetAge.value != null
             ? resource.onsetAge.value + " " + (resource.onsetAge.unit || "years")
             : "");
+        var yearMatch = String(onset).match(/^(\\d{4})-\\d{2}-\\d{2}/);
+        row.setAttribute("data-onset-year", yearMatch ? yearMatch[1] : "");
         onsetCell.textContent = onset && !isNaN(Date.parse(onset))
           ? formatProblemDate(onset)
           : (onset || "Not recorded");
@@ -366,21 +400,26 @@
         tableBody.appendChild(row);
       });
 
-      statusFilter.addEventListener("change", filterProblemsByClinicalStatus);
-      filterProblemsByClinicalStatus();
+      statusFilter.addEventListener("change", filterProblems);
+      yearFilter.addEventListener("change", filterProblems);
+      filterProblems();
     }
 
-    function filterProblemsByClinicalStatus() {
+    function filterProblems() {
       var selectedStatus = document.getElementById("clinical-status-filter").value;
+      var selectedYear = document.getElementById("onset-year-filter").value;
       var rows = document.querySelectorAll("#problems tr[data-clinical-status]");
 
       rows.forEach(function (row) {
         var rowStatus = row.getAttribute("data-clinical-status");
-        row.hidden = selectedStatus !== "" && rowStatus !== selectedStatus;
+        var rowYear = row.getAttribute("data-onset-year");
+        var statusMatches = selectedStatus === "" || rowStatus === selectedStatus;
+        var yearMatches = selectedYear === "" || rowYear === selectedYear;
+        row.hidden = !(statusMatches && yearMatches);
       });
     }
 
-    function formatProblemDate(value) {
+        function formatProblemDate(value) {
       if (!value) return "Not recorded";
 
       // FHIR date/dateTime values begin with YYYY-MM-DD. Use that calendar
