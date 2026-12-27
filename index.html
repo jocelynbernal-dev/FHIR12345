@@ -163,7 +163,7 @@
       document.getElementById("patient-sex").textContent = patient.gender || "Not recorded";
       document.getElementById("patient-dob").textContent = patient.birthDate || "Not recorded";
       document.getElementById("patient-age").textContent = formatAge(patient.birthDate);
-      fillList("problems", data.problems, function (item) { return codeText(item.code); });
+      fillList("problems", data.problems, problemLine);
       fillList("allergies", data.allergies, function (item) { return codeText(item.code); });
       fillList("medications", data.medications, medicationName);
       fillList("immunizations", data.immunizations, function (item) { return codeText(item.vaccineCode); });
@@ -307,6 +307,20 @@
       if (codeable.text) return codeable.text;
       var coding = (codeable.coding || [])[0];
       return (coding && (coding.display || coding.code)) || "";
+    }
+
+    function problemLine(resource) {
+      var name = codeText(resource.code) || "Problem";
+      var clinicalStatus = codeText(resource.clinicalStatus) || "Not recorded";
+      var onsetDate = "Not recorded";
+
+      if (resource.onsetDateTime) {
+        onsetDate = resource.onsetDateTime;
+      } else if (resource.onsetPeriod && resource.onsetPeriod.start) {
+        onsetDate = resource.onsetPeriod.start;
+      }
+
+      return name + " — Clinical status: " + clinicalStatus + " — Onset date: " + onsetDate;
     }
 
     function medicationName(resource) {
