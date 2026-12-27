@@ -76,8 +76,8 @@
       </section>
 
       <div class="row g-3 mb-3">
-        <div class="col-12 col-lg-6"><section class="card summary-card shadow-sm border-0"><div class="card-body"><h2 class="section-title">Problems</h2><div class="table-responsive"><table class="table table-striped table-hover align-middle mb-0"><thead><tr><th scope="col">Condition</th><th scope="col">Clinical status</th><th scope="col">Onset date</th></tr></thead><tbody id="problems"><tr><td colspan="3" class="text-secondary">Loading…</td></tr></tbody></table></div></div></section></div>
-        <div class="col-12"><section class="card summary-card shadow-sm border-0"><div class="card-body"><h2 class="section-title">Care plans</h2><div class="table-responsive"><table class="table table-striped table-hover align-middle mb-0"><thead><tr><th scope="col">Category</th><th scope="col">Reason</th><th scope="col">Activity</th><th scope="col">Period</th><th scope="col">Clinical status</th></tr></thead><tbody id="care-plans"><tr><td colspan="5" class="text-secondary">Loading…</td></tr></tbody></table></div></div></section></div>
+        <div class="col-12"><section class="card summary-card shadow-sm border-0"><div class="card-body"><h2 class="section-title">Problems</h2><div class="table-responsive"><table class="table table-striped table-hover align-middle mb-0"><thead class="table-light"><tr><th scope="col">Category</th><th scope="col">Problem</th><th scope="col">Clinical status</th><th scope="col">Verification status</th><th scope="col">Onset date</th></tr></thead><tbody id="problems"><tr><td colspan="5" class="text-secondary">Loading…</td></tr></tbody></table></div></div></section></div>
+        <div class="col-12"><section class="card summary-card shadow-sm border-0"><div class="card-body"><h2 class="section-title">Care plans</h2><div class="table-responsive"><table class="table table-striped table-hover align-middle mb-0"><thead class="table-light"><tr><th scope="col">Category</th><th scope="col">Reason</th><th scope="col">Activity</th><th scope="col">Period</th><th scope="col">Clinical status</th></tr></thead><tbody id="care-plans"><tr><td colspan="5" class="text-secondary">Loading…</td></tr></tbody></table></div></div></section></div>
       </div>
 
       <section class="card shadow-sm border-0 mb-3">
@@ -280,7 +280,7 @@
       if (!items.length) {
         var emptyRow = document.createElement("tr");
         var emptyCell = document.createElement("td");
-        emptyCell.colSpan = 3;
+        emptyCell.colSpan = 5;
         emptyCell.className = "text-secondary";
         emptyCell.textContent = "None recorded";
         emptyRow.appendChild(emptyCell);
@@ -290,20 +290,31 @@
 
       items.forEach(function (resource) {
         var row = document.createElement("tr");
-        var conditionCell = document.createElement("td");
-        var statusCell = document.createElement("td");
+        var categoryCell = document.createElement("td");
+        var problemCell = document.createElement("td");
+        var clinicalStatusCell = document.createElement("td");
+        var verificationStatusCell = document.createElement("td");
         var onsetCell = document.createElement("td");
 
-        conditionCell.textContent = codeText(resource.code) || "Problem";
-        statusCell.textContent = codeText(resource.clinicalStatus) || "Not recorded";
+        categoryCell.textContent = (resource.category || []).map(codeText).filter(Boolean).join("; ") || "Not recorded";
+        problemCell.textContent = codeText(resource.code) || "Problem";
+        clinicalStatusCell.textContent = codeText(resource.clinicalStatus) || "Not recorded";
+        verificationStatusCell.textContent = codeText(resource.verificationStatus) || "Not recorded";
 
         var onset = resource.onsetDateTime
+          || resource.onsetDate
           || (resource.onsetPeriod && resource.onsetPeriod.start)
-          || "";
-        onsetCell.textContent = formatProblemDate(onset);
+          || (resource.onsetAge && resource.onsetAge.value != null
+            ? resource.onsetAge.value + " " + (resource.onsetAge.unit || "years")
+            : "");
+        onsetCell.textContent = onset && !isNaN(Date.parse(onset))
+          ? formatProblemDate(onset)
+          : (onset || "Not recorded");
 
-        row.appendChild(conditionCell);
-        row.appendChild(statusCell);
+        row.appendChild(categoryCell);
+        row.appendChild(problemCell);
+        row.appendChild(clinicalStatusCell);
+        row.appendChild(verificationStatusCell);
         row.appendChild(onsetCell);
         tableBody.appendChild(row);
       });
