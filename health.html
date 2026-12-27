@@ -8,6 +8,7 @@
   <style>
     body { background: #f4f7fb; color: #243247; }
     .app-shell { max-width: 900px; }
+    .health-check-card { border-radius: 1rem; }
   </style>
 </head>
 <body>
@@ -17,12 +18,15 @@
     </div>
   </header>
   <main class="container app-shell">
-    <div class="card border-0 shadow-sm">
+    <div class="card health-check-card border-0 shadow-sm">
       <div class="card-body p-4 p-md-5">
-        <span class="badge text-bg-success mb-3">Static site check</span>
-        <h1 class="h2 fw-bold">Health Check</h1>
-        <p class="text-secondary">OK. Static hosting is working and this page is available.</p>
-        <a class="btn btn-primary" href="./index.html">Go to My Health Summary</a>
+        <span class="badge rounded-pill text-bg-success mb-3">Page available</span>
+        <h1 class="h2 fw-bold mb-2">Health Check</h1>
+        <p class="text-secondary mb-4">This page loaded successfully from your GitHub Pages site. Use the link below to return to your patient dashboard.</p>
+        <div class="d-flex flex-wrap gap-2">
+          <a class="btn btn-primary" href="./index.html">Go to My Health Summary</a>
+          <a class="btn btn-outline-secondary" href="./launch.html">Sign in</a>
+        </div>
       </div>
     </div>
   </main>
