@@ -1,16 +1,20 @@
-# SMART Patient App
+# My Health Notes App
 
-A patient-facing SMART on FHIR app for GitHub Pages. The patient signs in against the SMART Health IT R4 sandbox. The app builds an International Patient Summary from that record and can create a SMART Health Link for it.
+My Health Notes is a patient-facing SMART on FHIR web application that helps patients view selected information from their electronic health record and keep personal health notes in one convenient place. The patient signs in against the SMART Health IT R4 sandbox. After signing in through a compatible SMART on FHIR authorization server, patients can access the FHIR information made available to the application. The application builds an International Patient Summary from that record including patient information, health conditions, and care plans, and can create a SMART Health Link for it. 
+
+- **App** · [Launch My Health Notes](https://marwachatila94.github.io/MedTrack/launch.html)
+- **Repository** · [marwachatila94/MedTrack](https://github.com/marwachatila94/MedTrack)
 
 ## Files
 
 | File | Purpose |
 | --- | --- |
-| `index.html` | App home and OAuth redirect target. Shows an International Patient Summary and can create a SMART Health Link. |
+| `index.html` | Main patient dashboard and OAuth redirect target. Shows an International Patient Summary, a notes section, and can create a SMART Health Link. |
 | `launch.html` | Patient standalone launch. Calls `FHIR.oauth2.authorize()`. |
 | `health.html` | Static hosting smoke check. |
 | `.nojekyll` | Serves the files as-is on GitHub Pages. |
 | `README.md` | Publishing instructions and how to sign in. |
+| `My Health Notes Logo.png` | App logo. |
 
 ## Publish and verify
 
