@@ -569,7 +569,7 @@
         var statusCell = document.createElement("td");
 
         categoryCell.textContent = carePlanCategory(carePlan) || "Not recorded";
-        reasonCell.textContent = carePlanReason(carePlan, problems) || "No Reason";
+        reasonCell.textContent = carePlanReason(carePlan, problems) || "Not recorded";
         activityCell.textContent = carePlanActivities(carePlan) || "Not recorded";
         periodCell.textContent = carePlanPeriod(carePlan);
         var carePlanPeriodData = carePlan.period || {};
@@ -642,9 +642,12 @@
       // is intended to address. reasonCode/reasonReference are not R4 fields.
       return (carePlan.addresses || []).map(function (reference) {
         if (reference.display) {
-          return /^\d+$/.test(reference.display.trim())
+          var displayText = reference.display.trim();
+          return (/^\d+$/.test(displayText) ||
+            /^Condition\/[A-Za-z0-9.-]+$/.test(displayText) ||
+            /^[0-9a-f]{8}-[0-9a-f-]{27,}$/i.test(displayText))
             ? "Not recorded"
-            : reference.display;
+            : displayText;
         }
 
         var referenceId = reference.reference
@@ -660,7 +663,10 @@
           : "";
 
         // Do not display a raw FHIR resource ID as a clinical reason.
-        if (!resolvedReason || /^\d+$/.test(resolvedReason.trim())) {
+        if (!resolvedReason ||
+            /^\d+$/.test(resolvedReason.trim()) ||
+            /^Condition\/[A-Za-z0-9.-]+$/.test(resolvedReason.trim()) ||
+            /^[0-9a-f]{8}-[0-9a-f-]{27,}$/i.test(resolvedReason.trim())) {
           return "Not recorded";
         }
 
