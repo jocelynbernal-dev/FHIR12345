@@ -288,6 +288,15 @@
         return;
       }
 
+      var clinicalStatuses = [
+        { value: "active", label: "Active" },
+        { value: "recurrence", label: "Recurrence" },
+        { value: "relapse", label: "Relapse" },
+        { value: "inactive", label: "Inactive" },
+        { value: "remission", label: "Remission" },
+        { value: "resolved", label: "Resolved" }
+      ];
+
       items.forEach(function (resource) {
         var row = document.createElement("tr");
         var problemCell = document.createElement("td");
@@ -295,7 +304,44 @@
         var onsetCell = document.createElement("td");
 
         problemCell.textContent = codeText(resource.code) || "Problem";
-        clinicalStatusCell.textContent = codeText(resource.clinicalStatus) || "Not recorded";
+
+        var statusSelect = document.createElement("select");
+        statusSelect.className = "form-select form-select-sm";
+        statusSelect.setAttribute("aria-label", "Clinical status for " + (codeText(resource.code) || "problem"));
+
+        var currentStatusCoding = resource.clinicalStatus
+          && resource.clinicalStatus.coding
+          && resource.clinicalStatus.coding[0];
+        var currentStatus = currentStatusCoding
+          ? (currentStatusCoding.code || currentStatusCoding.display || "")
+          : (resource.clinicalStatus && resource.clinicalStatus.text) || "";
+
+        var placeholder = document.createElement("option");
+        placeholder.value = "";
+        placeholder.textContent = "Not recorded";
+        statusSelect.appendChild(placeholder);
+
+        clinicalStatuses.forEach(function (status) {
+          var option = document.createElement("option");
+          option.value = status.value;
+          option.textContent = status.label;
+          statusSelect.appendChild(option);
+        });
+
+        var normalizedStatus = String(currentStatus).toLowerCase();
+        var matchingStatus = clinicalStatuses.find(function (status) {
+          return status.value === normalizedStatus || status.label.toLowerCase() === normalizedStatus;
+        });
+        statusSelect.value = matchingStatus ? matchingStatus.value : "";
+        if (!matchingStatus && currentStatus) {
+          var otherStatus = document.createElement("option");
+          otherStatus.value = "__other__";
+          otherStatus.textContent = currentStatus;
+          otherStatus.selected = true;
+          statusSelect.appendChild(otherStatus);
+        }
+
+        clinicalStatusCell.appendChild(statusSelect);
 
         var onset = resource.onsetDateTime
           || resource.onsetDate
