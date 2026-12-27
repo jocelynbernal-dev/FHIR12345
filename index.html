@@ -569,7 +569,7 @@
         var statusCell = document.createElement("td");
 
         categoryCell.textContent = carePlanCategory(carePlan) || "Not recorded";
-        reasonCell.textContent = carePlanReason(carePlan, problems) || "Not recorded";
+        reasonCell.textContent = carePlanReason(carePlan, problems) || "No Reason";
         activityCell.textContent = carePlanActivities(carePlan) || "Not recorded";
         periodCell.textContent = carePlanPeriod(carePlan);
         var carePlanPeriodData = carePlan.period || {};
