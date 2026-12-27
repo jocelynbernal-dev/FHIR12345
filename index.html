@@ -51,8 +51,6 @@
       -webkit-appearance: none;
       cursor: pointer;
     }
-    .period-filter-column { min-width: 190px; }
-    .period-date-filter { min-width: 145px; font-weight: 400; }
     .status-filter-arrow option {
       color: #243247;
       font-size: 1rem;
@@ -139,15 +137,12 @@
             </div>
           </th>
         </tr></thead><tbody id="problems"><tr><td colspan="3" class="text-secondary">Loading…</td></tr></tbody></table></div></div></section></div>
-        <div class="col-12"><section class="card summary-card shadow-sm border-0"><div class="card-body"><h2 class="section-title">Care plans</h2><div class="table-responsive"><table class="table table-striped table-hover align-middle mb-0"><thead class="table-light"><tr><th scope="col">Category</th><th scope="col">Reason</th><th scope="col">Activity</th><th scope="col" class="period-filter-column">
-          <div class="d-flex flex-column align-items-start gap-1">
+        <div class="col-12"><section class="card summary-card shadow-sm border-0"><div class="card-body"><h2 class="section-title">Care plans</h2><div class="table-responsive"><table class="table table-striped table-hover align-middle mb-0"><thead class="table-light"><tr><th scope="col">Category</th><th scope="col">Reason</th><th scope="col">Activity</th><th scope="col">
+          <div class="d-inline-flex align-items-center gap-1">
             <span>Period</span>
-            <label class="small fw-normal mb-0">Start date
-              <input id="care-plan-start-date" class="form-control form-control-sm period-date-filter" type="date" aria-label="Care plan period start date">
-            </label>
-            <label class="small fw-normal mb-0">End date
-              <input id="care-plan-end-date" class="form-control form-control-sm period-date-filter" type="date" aria-label="Care plan period end date">
-            </label>
+            <select id="care-plan-period-year-filter" class="status-filter-arrow" aria-label="Filter care plans by period year" title="Filter by period year">
+              <option value="">All years</option>
+            </select>
           </div>
         </th><th scope="col"><div class="d-inline-flex align-items-center gap-1"><span>Status</span><select id="care-plan-status-filter" class="status-filter-arrow" aria-label="Filter care plans by status" title="Filter by status"><option value="">All statuses</option><option value="not-started">Not Started</option><option value="scheduled">Scheduled</option><option value="in-progress">In Progress</option><option value="on-hold">On Hold</option><option value="completed">Completed</option><option value="cancelled">Cancelled</option><option value="stopped">Stopped</option><option value="unknown">Unknown</option><option value="entered-in-error">Entered in Error</option></select></div></th></tr></thead><tbody id="care-plans"><tr><td colspan="5" class="text-secondary">Loading…</td></tr></tbody></table></div></div></section></div>
       </div>
@@ -456,8 +451,7 @@
     function fillCarePlans(items, problems) {
       var tableBody = document.getElementById("care-plans");
       var statusFilter = document.getElementById("care-plan-status-filter");
-      var startDateFilter = document.getElementById("care-plan-start-date");
-      var endDateFilter = document.getElementById("care-plan-end-date");
+      var periodYearFilter = document.getElementById("care-plan-period-year-filter");
       tableBody.textContent = "";
 
       if (!items.length) {
@@ -470,6 +464,32 @@
         tableBody.appendChild(emptyRow);
         return;
       }
+
+      // Populate year choices from each CarePlan period. Include intermediate
+      // years when a plan spans more than one calendar year.
+      var years = new Set();
+      items.forEach(function (carePlan) {
+        var period = carePlan.period || {};
+        var start = yearFromFhirDate(period.start);
+        var end = yearFromFhirDate(period.end);
+        if (start && end && Number(end) >= Number(start)) {
+          for (var year = Number(start); year <= Number(end); year += 1) years.add(String(year));
+        } else {
+          if (start) years.add(start);
+          if (end) years.add(end);
+        }
+      });
+      periodYearFilter.textContent = "";
+      var allYearsOption = document.createElement("option");
+      allYearsOption.value = "";
+      allYearsOption.textContent = "All years";
+      periodYearFilter.appendChild(allYearsOption);
+      Array.from(years).sort(function (a, b) { return Number(b) - Number(a); }).forEach(function (year) {
+        var option = document.createElement("option");
+        option.value = year;
+        option.textContent = year;
+        periodYearFilter.appendChild(option);
+      });
 
       items.forEach(function (carePlan) {
         var row = document.createElement("tr");
@@ -500,37 +520,41 @@
       });
 
       statusFilter.addEventListener("change", filterCarePlans);
-      startDateFilter.addEventListener("change", filterCarePlans);
-      endDateFilter.addEventListener("change", filterCarePlans);
+      periodYearFilter.addEventListener("change", filterCarePlans);
       filterCarePlans();
     }
 
     function filterCarePlans() {
       var selectedStatus = document.getElementById("care-plan-status-filter").value;
-      var selectedStart = document.getElementById("care-plan-start-date").value;
-      var selectedEnd = document.getElementById("care-plan-end-date").value;
+      var selectedYear = document.getElementById("care-plan-period-year-filter").value;
       var rows = document.querySelectorAll("#care-plans tr[data-care-plan-status]");
-      var validDateRange = !selectedStart || !selectedEnd || selectedStart <= selectedEnd;
 
       rows.forEach(function (row) {
         var rowStatus = row.getAttribute("data-care-plan-status");
         var rowStart = row.getAttribute("data-period-start");
         var rowEnd = row.getAttribute("data-period-end");
         var statusMatches = selectedStatus === "" || rowStatus === selectedStatus;
+        var yearStart = selectedYear ? selectedYear + "-01-01" : "";
+        var yearEnd = selectedYear ? selectedYear + "-12-31" : "";
         var hasPeriod = Boolean(rowStart || rowEnd);
-        // Treat a missing period boundary as open-ended. A plan is included
-        // when its period overlaps the selected dates (inclusive).
-        var dateMatches = (!selectedStart && !selectedEnd)
-          || (validDateRange && hasPeriod
-            && (!selectedEnd || !rowStart || rowStart <= selectedEnd)
-            && (!selectedStart || !rowEnd || rowEnd >= selectedStart));
-        row.hidden = !(statusMatches && dateMatches);
+        // Include plans whose period overlaps the selected calendar year.
+        // Missing boundaries are treated as open-ended.
+        var yearMatches = selectedYear === ""
+          || (hasPeriod
+            && (!rowEnd || rowEnd >= yearStart)
+            && (!rowStart || rowStart <= yearEnd));
+        row.hidden = !(statusMatches && yearMatches);
       });
+    }
+
+    function yearFromFhirDate(value) {
+      var match = String(value || "").match(/^(\d{4})/);
+      return match ? match[1] : "";
     }
 
     function normalizeFhirDate(value, isEnd) {
       if (!value) return "";
-      var match = String(value).match(/^(\\d{4})(?:-(\\d{2})(?:-(\\d{2}))?)?/);
+      var match = String(value).match(/^(\d{4})(?:-(\d{2})(?:-(\d{2}))?)?/);
       if (!match) return "";
       var year = match[1];
       var month = match[2] || (isEnd ? "12" : "01");
