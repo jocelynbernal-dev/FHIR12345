@@ -11,6 +11,12 @@
     body { background: #f4f7fb; color: #243247; }
     .app-header { background: #fff; border-bottom: 1px solid #e5eaf1; }
     .app-shell { max-width: 1100px; }
+    .page-intro { max-width: 720px; }
+    .summary-card { height: 100%; }
+    .summary-card .card-body { padding: 1.25rem; }
+    .health-list { margin-bottom: 0; }
+    .health-list li { background: transparent; }
+    .muted { color: #64748b; }
     .section-title { font-size: 1.1rem; font-weight: 650; margin-bottom: .75rem; }
     .health-list { padding-left: 0; }
     .health-list li { list-style: none; padding: .65rem .85rem; border-bottom: 1px solid #e9edf2; }
@@ -28,7 +34,11 @@
     </div>
   </header>
   <main class="container app-shell pb-5">
-    <h1 class="h2 fw-bold mb-3">My Health Summary</h1>
+    <div class="page-intro mb-4">
+      <p class="text-primary text-uppercase fw-semibold small mb-2">Patient portal</p>
+      <h1 class="display-6 fw-bold mb-2">My Health Summary</h1>
+      <p class="text-secondary mb-0">A clear view of the health information available in your connected patient record.</p>
+    </div>
 
     <section id="signed-out" class="card shadow-sm border-0"><div class="card-body p-4">
       <p>Sign in as the patient. This app builds an International Patient Summary from your sandbox record, then a SMART Health Link you can scan.</p>
@@ -37,19 +47,21 @@
     </section>
 
     <section id="record" class="mt-4" hidden>
-      <div class="card shadow-sm border-0 mb-3"><div class="card-body"><h2 class="section-title">Patient</h2><p id="identity" class="mb-0"></p></div></div>
+      <div class="card summary-card shadow-sm border-0 mb-3"><div class="card-body"><h2 class="section-title">Patient information</h2><p id="identity" class="mb-0"></p></div></div>
 
-      <div class="card shadow-sm border-0 mb-3"><div class="card-body"><h2 class="section-title">Problems</h2><ul id="problems" class="health-list mb-0"></ul></div></div>
-      <div class="card shadow-sm border-0 mb-3"><div class="card-body"><h2 class="section-title">Allergies</h2><ul id="allergies" class="health-list mb-0"></ul></div></div>
-      <div class="card shadow-sm border-0 mb-3"><div class="card-body"><h2 class="section-title">Medications</h2><ul id="medications" class="health-list mb-0"></ul></div></div>
-      <div class="card shadow-sm border-0 mb-3"><div class="card-body"><h2 class="section-title">Immunizations</h2><ul id="immunizations" class="health-list mb-0"></ul></div></div>
-      <div class="card shadow-sm border-0 mb-3"><div class="card-body"><h2 class="section-title">Results</h2><ul id="results" class="health-list mb-0"></ul></div></div>
+      <div class="row g-3 mb-3">
+        <div class="col-12 col-lg-6"><section class="card summary-card shadow-sm border-0"><div class="card-body"><h2 class="section-title">Problems</h2><ul id="problems" class="health-list list-group list-group-flush"></ul></div></section></div>
+        <div class="col-12 col-lg-6"><section class="card summary-card shadow-sm border-0"><div class="card-body"><h2 class="section-title">Allergies</h2><ul id="allergies" class="health-list list-group list-group-flush"></ul></div></section></div>
+        <div class="col-12 col-lg-6"><section class="card summary-card shadow-sm border-0"><div class="card-body"><h2 class="section-title">Medications</h2><ul id="medications" class="health-list list-group list-group-flush"></ul></div></section></div>
+        <div class="col-12 col-lg-6"><section class="card summary-card shadow-sm border-0"><div class="card-body"><h2 class="section-title">Immunizations</h2><ul id="immunizations" class="health-list list-group list-group-flush"></ul></div></section></div>
+        <div class="col-12"><section class="card summary-card shadow-sm border-0"><div class="card-body"><h2 class="section-title">Results and observations</h2><ul id="results" class="health-list list-group list-group-flush"></ul></div></section></div>
+      </div>
 
       <section class="card shadow-sm border-0 mb-3">
-        <div class="card-body"><h2 class="section-title">SMART Health Link</h2>
-        <p class="muted">Creates a SMART Health Link and hosts the encrypted summary on the public SHL demo server so you can scan right away.</p>
+        <div class="card-body p-4"><h2 class="section-title">Share your summary</h2>
+        <p class="text-secondary">Creates a SMART Health Link and hosts the encrypted summary on the public SHL demo server so you can scan right away.</p>
         <p><button id="share" class="btn btn-primary" type="button">Create SMART Health Link</button></p>
-        <p id="share-status" class="muted"></p>
+        <p id="share-status" class="text-secondary" role="status" aria-live="polite"></p>
         <textarea id="share-link" class="form-control" hidden readonly></textarea>
         <p id="qr" aria-label="QR code for the SMART Health Link"></p>
         </div>
