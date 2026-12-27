@@ -334,7 +334,7 @@
           || resource.onsetDate
           || (resource.onsetPeriod && resource.onsetPeriod.start)
           || "";
-        var match = String(onset).match(/^(\\d{4})-\\d{2}-\\d{2}/);
+        var match = String(onset).match(/^(\d{4})(?:-\d{2}(?:-\d{2})?)?/);
         return match ? match[1] : "";
       }).filter(Boolean))).sort(function (a, b) {
         return Number(b) - Number(a);
@@ -388,7 +388,7 @@
           || (resource.onsetAge && resource.onsetAge.value != null
             ? resource.onsetAge.value + " " + (resource.onsetAge.unit || "years")
             : "");
-        var yearMatch = String(onset).match(/^(\\d{4})-\\d{2}-\\d{2}/);
+        var yearMatch = String(onset).match(/^(\d{4})(?:-\d{2}(?:-\d{2})?)?/);
         row.setAttribute("data-onset-year", yearMatch ? yearMatch[1] : "");
         onsetCell.textContent = onset && !isNaN(Date.parse(onset))
           ? formatProblemDate(onset)
