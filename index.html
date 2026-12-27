@@ -80,6 +80,7 @@
         <div class="col-12 col-lg-6"><section class="card summary-card shadow-sm border-0"><div class="card-body"><h2 class="section-title">Allergies</h2><ul id="allergies" class="health-list list-group list-group-flush"></ul></div></section></div>
         <div class="col-12 col-lg-6"><section class="card summary-card shadow-sm border-0"><div class="card-body"><h2 class="section-title">Medications</h2><ul id="medications" class="health-list list-group list-group-flush"></ul></div></section></div>
         <div class="col-12 col-lg-6"><section class="card summary-card shadow-sm border-0"><div class="card-body"><h2 class="section-title">Immunizations</h2><ul id="immunizations" class="health-list list-group list-group-flush"></ul></div></section></div>
+        <div class="col-12"><section class="card summary-card shadow-sm border-0"><div class="card-body"><h2 class="section-title">Care plans</h2><div class="table-responsive"><table class="table table-striped table-hover align-middle mb-0"><thead><tr><th scope="col">Reason</th><th scope="col">Period</th><th scope="col">Clinical status</th></tr></thead><tbody id="care-plans"><tr><td colspan="3" class="text-secondary">Loading…</td></tr></tbody></table></div></div></section></div>
         <div class="col-12"><section class="card summary-card shadow-sm border-0"><div class="card-body"><h2 class="section-title">Results and observations</h2><ul id="results" class="health-list list-group list-group-flush"></ul></div></section></div>
       </div>
 
@@ -133,7 +134,8 @@
         search(client, "AllergyIntolerance", id),
         search(client, "MedicationRequest", id),
         search(client, "Immunization", id),
-        search(client, "Observation", id)
+        search(client, "Observation", id),
+        search(client, "CarePlan", id)
       ]).then(function (rows) {
         summary = {
           patient: rows[0],
@@ -141,7 +143,8 @@
           allergies: rows[2],
           medications: rows[3],
           immunizations: rows[4],
-          results: rows[5]
+          results: rows[5],
+          carePlans: rows[6]
         };
         return summary;
       });
@@ -168,6 +171,7 @@
       fillList("medications", data.medications, medicationName);
       fillList("immunizations", data.immunizations, function (item) { return codeText(item.vaccineCode); });
       fillList("results", data.results, resultLine);
+      fillCarePlans(data.carePlans);
     }
 
     function fillList(id, items, label) {
@@ -255,7 +259,8 @@
       var medications = data.medications.map(entry);
       var immunizations = data.immunizations.map(entry);
       var results = data.results.map(entry);
-      entries = entries.concat(problems, allergies, medications, immunizations, results);
+      var carePlans = data.carePlans.map(entry);
+      entries = entries.concat(problems, allergies, medications, immunizations, results, carePlans);
 
       var composition = {
         resourceType: "Composition",
@@ -270,7 +275,8 @@
           section("Allergies and intolerances", "48765-2", allergies),
           section("Medications", "10160-0", medications),
           section("Immunizations", "11369-6", immunizations),
-          section("Results", "30954-2", results)
+          section("Results", "30954-2", results),
+          section("Care plans", "18776-5", carePlans)
         ]
       };
       entries.unshift(entry(composition));
@@ -354,6 +360,60 @@
       if (!match) return "Not recorded";
 
       return match[2] + "/" + match[3] + "/" + match[1];
+    }
+
+    function fillCarePlans(items) {
+      var tableBody = document.getElementById("care-plans");
+      tableBody.textContent = "";
+
+      if (!items.length) {
+        var emptyRow = document.createElement("tr");
+        var emptyCell = document.createElement("td");
+        emptyCell.colSpan = 3;
+        emptyCell.className = "text-secondary";
+        emptyCell.textContent = "None recorded";
+        emptyRow.appendChild(emptyCell);
+        tableBody.appendChild(emptyRow);
+        return;
+      }
+
+      items.forEach(function (carePlan) {
+        var row = document.createElement("tr");
+        var reasonCell = document.createElement("td");
+        var periodCell = document.createElement("td");
+        var statusCell = document.createElement("td");
+
+        reasonCell.textContent = carePlanReason(carePlan) || "Not recorded";
+        periodCell.textContent = carePlanPeriod(carePlan);
+        // FHIR R4 CarePlan uses the required workflow field "status";
+        // it does not define a separate clinicalStatus element.
+        statusCell.textContent = carePlan.status || "Not recorded";
+
+        row.appendChild(reasonCell);
+        row.appendChild(periodCell);
+        row.appendChild(statusCell);
+        tableBody.appendChild(row);
+      });
+    }
+
+    function carePlanReason(carePlan) {
+      var reasons = (carePlan.reasonCode || []).map(codeText).filter(Boolean);
+      var references = (carePlan.reasonReference || []).map(function (reference) {
+        return reference.display
+          || (reference.reference ? reference.reference.split("/").pop() : "");
+      }).filter(Boolean);
+      return reasons.concat(references).join("; ");
+    }
+
+    function carePlanPeriod(carePlan) {
+      var period = carePlan.period || {};
+      var start = formatProblemDate(period.start);
+      var end = formatProblemDate(period.end);
+
+      if (start === "Not recorded" && end === "Not recorded") return "Not recorded";
+      if (start === "Not recorded") return "Through " + end;
+      if (end === "Not recorded") return "From " + start;
+      return start + " – " + end;
     }
 
     function medicationName(resource) {
