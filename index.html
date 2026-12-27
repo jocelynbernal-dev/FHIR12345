@@ -71,7 +71,10 @@
   <header class="app-header py-3 mb-4">
     <div class="container app-shell d-flex flex-wrap justify-content-between align-items-center gap-2">
       <a class="navbar-brand fw-semibold text-decoration-none text-primary" href="./">Problems &amp; Solutions</a>
-      <a class="btn btn-outline-primary btn-sm" href="./health.html">Health check</a>
+      <div class="d-flex flex-column align-items-end gap-2">
+        <a class="btn btn-outline-primary btn-sm" href="./health.html">Health check</a>
+        <a class="btn btn-outline-secondary btn-sm" href="./" id="sign-out" hidden>Sign out</a>
+      </div>
     </div>
   </header>
   <main class="container app-shell pb-5">
@@ -157,7 +160,6 @@
         </div>
       </section>
 
-      <p><a class="btn btn-outline-secondary" href="./" id="sign-out">Sign out</a></p>
     </section>
 
     <p id="error" class="alert alert-danger" role="alert" hidden></p>
@@ -216,6 +218,7 @@
     function showSummary(data) {
       document.getElementById("signed-out").hidden = true;
       document.getElementById("record").hidden = false;
+      document.getElementById("sign-out").hidden = false;
       var patient = data.patient;
       document.getElementById("patient-name").textContent = formatName(patient);
       document.getElementById("patient-gender").textContent = patient.gender || "Not recorded";
