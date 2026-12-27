@@ -171,7 +171,7 @@
       fillList("medications", data.medications, medicationName);
       fillList("immunizations", data.immunizations, function (item) { return codeText(item.vaccineCode); });
       fillList("results", data.results, resultLine);
-      fillCarePlans(data.carePlans);
+      fillCarePlans(data.carePlans, data.problems);
     }
 
     function fillList(id, items, label) {
@@ -362,7 +362,7 @@
       return match[2] + "/" + match[3] + "/" + match[1];
     }
 
-    function fillCarePlans(items) {
+    function fillCarePlans(items, problems) {
       var tableBody = document.getElementById("care-plans");
       tableBody.textContent = "";
 
@@ -385,7 +385,7 @@
         var statusCell = document.createElement("td");
 
         categoryCell.textContent = carePlanCategory(carePlan) || "Not recorded";
-        reasonCell.textContent = carePlanReason(carePlan) || "Not recorded";
+        reasonCell.textContent = carePlanReason(carePlan, problems) || "Not recorded";
         periodCell.textContent = carePlanPeriod(carePlan);
         // FHIR R4 CarePlan uses the required workflow field "status";
         // it does not define a separate clinicalStatus element.
@@ -403,13 +403,24 @@
       return (carePlan.category || []).map(codeText).filter(Boolean).join("; ");
     }
 
-    function carePlanReason(carePlan) {
-      var reasons = (carePlan.reasonCode || []).map(codeText).filter(Boolean);
-      var references = (carePlan.reasonReference || []).map(function (reference) {
-        return reference.display
-          || (reference.reference ? reference.reference.split("/").pop() : "");
-      }).filter(Boolean);
-      return reasons.concat(references).join("; ");
+    function carePlanReason(carePlan, problems) {
+      // In FHIR R4, CarePlan.addresses identifies the conditions the plan
+      // is intended to address. reasonCode/reasonReference are not R4 fields.
+      return (carePlan.addresses || []).map(function (reference) {
+        if (reference.display) return reference.display;
+
+        var referenceId = reference.reference
+          ? reference.reference.split("/").pop()
+          : "";
+
+        var matchingProblem = (problems || []).find(function (problem) {
+          return problem.id === referenceId;
+        });
+
+        return (matchingProblem && codeText(matchingProblem.code))
+          || referenceId
+          || "";
+      }).filter(Boolean).join("; ");
     }
 
     function carePlanPeriod(carePlan) {
