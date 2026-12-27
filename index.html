@@ -77,11 +77,7 @@
 
       <div class="row g-3 mb-3">
         <div class="col-12 col-lg-6"><section class="card summary-card shadow-sm border-0"><div class="card-body"><h2 class="section-title">Problems</h2><div class="table-responsive"><table class="table table-striped table-hover align-middle mb-0"><thead><tr><th scope="col">Condition</th><th scope="col">Clinical status</th><th scope="col">Onset date</th></tr></thead><tbody id="problems"><tr><td colspan="3" class="text-secondary">Loading…</td></tr></tbody></table></div></div></section></div>
-        <div class="col-12 col-lg-6"><section class="card summary-card shadow-sm border-0"><div class="card-body"><h2 class="section-title">Allergies</h2><ul id="allergies" class="health-list list-group list-group-flush"></ul></div></section></div>
-        <div class="col-12 col-lg-6"><section class="card summary-card shadow-sm border-0"><div class="card-body"><h2 class="section-title">Medications</h2><ul id="medications" class="health-list list-group list-group-flush"></ul></div></section></div>
-        <div class="col-12 col-lg-6"><section class="card summary-card shadow-sm border-0"><div class="card-body"><h2 class="section-title">Immunizations</h2><ul id="immunizations" class="health-list list-group list-group-flush"></ul></div></section></div>
-        <div class="col-12"><section class="card summary-card shadow-sm border-0"><div class="card-body"><h2 class="section-title">Care plans</h2><div class="table-responsive"><table class="table table-striped table-hover align-middle mb-0"><thead><tr><th scope="col">Category</th><th scope="col">Reason</th><th scope="col">Activity</th><th scope="col">Period</th><th scope="col">Clinical status</th></tr></thead><tbody id="care-plans"><tr><td colspan="4" class="text-secondary">Loading…</td></tr></tbody></table></div></div></section></div>
-        <div class="col-12"><section class="card summary-card shadow-sm border-0"><div class="card-body"><h2 class="section-title">Results and observations</h2><ul id="results" class="health-list list-group list-group-flush"></ul></div></section></div>
+        <div class="col-12"><section class="card summary-card shadow-sm border-0"><div class="card-body"><h2 class="section-title">Care plans</h2><div class="table-responsive"><table class="table table-striped table-hover align-middle mb-0"><thead><tr><th scope="col">Category</th><th scope="col">Reason</th><th scope="col">Activity</th><th scope="col">Period</th><th scope="col">Clinical status</th></tr></thead><tbody id="care-plans"><tr><td colspan="5" class="text-secondary">Loading…</td></tr></tbody></table></div></div></section></div>
       </div>
 
       <section class="card shadow-sm border-0 mb-3">
@@ -131,20 +127,12 @@
       return Promise.all([
         client.patient.read(),
         search(client, "Condition", id),
-        search(client, "AllergyIntolerance", id),
-        search(client, "MedicationRequest", id),
-        search(client, "Immunization", id),
-        search(client, "Observation", id),
         search(client, "CarePlan", id)
       ]).then(function (rows) {
         summary = {
           patient: rows[0],
           problems: rows[1],
-          allergies: rows[2],
-          medications: rows[3],
-          immunizations: rows[4],
-          results: rows[5],
-          carePlans: rows[6]
+          carePlans: rows[2]
         };
         return summary;
       });
@@ -167,76 +155,7 @@
       document.getElementById("patient-dob").textContent = patient.birthDate || "Not recorded";
       document.getElementById("patient-age").textContent = formatAge(patient.birthDate);
       fillProblems(data.problems);
-      fillList("allergies", data.allergies, function (item) { return codeText(item.code); });
-      fillList("medications", data.medications, medicationName);
-      fillList("immunizations", data.immunizations, function (item) { return codeText(item.vaccineCode); });
-      fillList("results", data.results, resultLine);
       fillCarePlans(data.carePlans, data.problems);
-    }
-
-    function fillList(id, items, label) {
-      var list = document.getElementById(id);
-      list.textContent = "";
-      if (!items.length) {
-        var empty = document.createElement("li");
-        empty.className = "list-group-item";
-        empty.textContent = "None recorded";
-        list.appendChild(empty);
-        return;
-      }
-      items.forEach(function (item) {
-        var li = document.createElement("li");
-        li.className = "list-group-item";
-        li.textContent = label(item) || "Unnamed";
-        list.appendChild(li);
-      });
-    }
-
-    // SMART Health Link: encrypt the IPS, host it on the public SHL demo API,
-    // then put that short manifest URL in the link. Spec:
-    // https://hl7.org/fhir/uv/smart-health-cards-and-links/links-specification.html
-    async function createHealthLink(data) {
-      var status = document.getElementById("share-status");
-      status.textContent = "Encrypting the summary…";
-      var jose = await import("https://cdn.jsdelivr.net/npm/jose@4.15.5/+esm");
-      var bundle = ipsBundle(data);
-      var keyBytes = crypto.getRandomValues(new Uint8Array(32));
-      var key = base64url(keyBytes);
-      var token = await new jose.CompactEncrypt(new TextEncoder().encode(JSON.stringify(bundle)))
-        .setProtectedHeader({ alg: "dir", enc: "A256GCM", cty: "application/fhir+json" })
-        .encrypt(keyBytes);
-
-      status.textContent = "Hosting the encrypted file…";
-      var created = await fetch("https://api.vaxx.link/api/shl", {
-        method: "POST",
-        headers: { "content-type": "application/json" },
-        body: "{}"
-      });
-      if (!created.ok) throw new Error("Could not create a health link (" + created.status + ").");
-      var shl = await created.json();
-      var uploaded = await fetch("https://api.vaxx.link/api/shl/" + encodeURIComponent(shl.id) + "/file", {
-        method: "POST",
-        headers: {
-          "content-type": "application/fhir+json",
-          authorization: "Bearer " + shl.managementToken
-        },
-        body: token
-      });
-      if (!uploaded.ok) throw new Error("Could not host the encrypted summary (" + uploaded.status + ").");
-
-      var payload = {
-        url: "https://api.vaxx.link/api/shl/" + shl.id,
-        key: key,
-        label: "International Patient Summary"
-      };
-      var shlink = "shlink:/" + base64url(JSON.stringify(payload));
-      var viewer = "https://viewer.tcpdev.org/shlink.html#" + shlink;
-
-      var box = document.getElementById("share-link");
-      box.hidden = false;
-      box.value = viewer;
-      await drawQr(viewer);
-      status.textContent = "Scan this code, or copy the link.";
     }
 
     function drawQr(text) {
@@ -255,12 +174,8 @@
       var patient = data.patient;
       var entries = [entry(patient)];
       var problems = data.problems.map(entry);
-      var allergies = data.allergies.map(entry);
-      var medications = data.medications.map(entry);
-      var immunizations = data.immunizations.map(entry);
-      var results = data.results.map(entry);
       var carePlans = data.carePlans.map(entry);
-      entries = entries.concat(problems, allergies, medications, immunizations, results, carePlans);
+      entries = entries.concat(problems, carePlans);
 
       var composition = {
         resourceType: "Composition",
@@ -272,10 +187,6 @@
         author: [{ display: "SMART Patient App" }],
         section: [
           section("Problems", "11450-4", problems),
-          section("Allergies and intolerances", "48765-2", allergies),
-          section("Medications", "10160-0", medications),
-          section("Immunizations", "11369-6", immunizations),
-          section("Results", "30954-2", results),
           section("Care plans", "18776-5", carePlans)
         ]
       };
@@ -448,22 +359,6 @@
       if (start === "Not recorded") return "Through " + end;
       if (end === "Not recorded") return "From " + start;
       return start + " – " + end;
-    }
-
-    function medicationName(resource) {
-      return codeText(resource.medicationCodeableConcept)
-        || (resource.medicationReference && resource.medicationReference.display)
-        || "Medication";
-    }
-
-    function resultLine(resource) {
-      var name = codeText(resource.code) || "Result";
-      var quantity = resource.valueQuantity;
-      if (quantity && quantity.value != null) {
-        return name + ": " + quantity.value + (quantity.unit ? " " + quantity.unit : "");
-      }
-      if (resource.valueString) return name + ": " + resource.valueString;
-      return name;
     }
 
     function formatName(patient) {
