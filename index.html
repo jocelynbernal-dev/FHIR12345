@@ -350,7 +350,7 @@
 
       // FHIR date/dateTime values begin with YYYY-MM-DD. Use that calendar
       // date directly so timezone conversion cannot shift it by one day.
-      var match = String(value).match(/^(\\d{4})-(\\d{2})-(\\d{2})/);
+      var match = String(value).match(/^(\d{4})-(\d{2})-(\d{2})/);
       if (!match) return "Not recorded";
 
       return match[2] + "/" + match[3] + "/" + match[1];
