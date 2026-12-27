@@ -387,6 +387,22 @@
     }
 
     function fillProblems(items) {
+      // Show the newest onset dates first. Conditions without a usable date
+      // remain at the bottom; sort a copy so the original FHIR data is unchanged.
+      items = items.slice().sort(function (a, b) {
+        var aOnset = problemOnsetDate(a);
+        var bOnset = problemOnsetDate(b);
+        var aTime = aOnset ? Date.parse(aOnset) : NaN;
+        var bTime = bOnset ? Date.parse(bOnset) : NaN;
+        var aHasDate = Number.isFinite(aTime);
+        var bHasDate = Number.isFinite(bTime);
+
+        if (aHasDate && bHasDate) return bTime - aTime;
+        if (aHasDate) return -1;
+        if (bHasDate) return 1;
+        return 0;
+      });
+
       var tableBody = document.getElementById("problems");
       var statusFilter = document.getElementById("clinical-status-filter");
       var yearFilter = document.getElementById("onset-year-filter");
@@ -467,6 +483,13 @@
       statusFilter.addEventListener("change", filterProblems);
       yearFilter.addEventListener("change", filterProblems);
       filterProblems();
+    }
+
+    function problemOnsetDate(resource) {
+      return resource.onsetDateTime
+        || resource.onsetDate
+        || (resource.onsetPeriod && resource.onsetPeriod.start)
+        || "";
     }
 
     function filterProblems() {
