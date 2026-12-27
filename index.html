@@ -150,6 +150,15 @@
         </th><th scope="col"><div class="d-inline-flex align-items-center gap-1"><span>Status</span><select id="care-plan-status-filter" class="status-filter-arrow" aria-label="Filter care plans by status" title="Filter by status"><option value="">All statuses</option><option value="not-started">Not Started</option><option value="scheduled">Scheduled</option><option value="in-progress">In Progress</option><option value="on-hold">On Hold</option><option value="completed">Completed</option><option value="cancelled">Cancelled</option><option value="stopped">Stopped</option><option value="unknown">Unknown</option><option value="entered-in-error">Entered in Error</option></select></div></th></tr></thead><tbody id="care-plans"><tr><td colspan="5" class="text-secondary">Loading…</td></tr></tbody></table></div></div></section></div>
       </div>
 
+      <section class="card shadow-sm border-0 mb-3" aria-labelledby="my-notes-heading">
+        <div class="card-body p-4">
+          <h2 class="section-title" id="my-notes-heading">My Notes</h2>
+          <label class="form-label" for="my-notes">Write any current problems that you want to discuss with your care team at your next appointment.</label>
+          <textarea id="my-notes" class="form-control" rows="5" placeholder="Enter your notes here..." aria-describedby="my-notes-help"></textarea>
+          <div id="my-notes-help" class="form-text">These notes are for your reference and are not saved to your medical record.</div>
+        </div>
+      </section>
+
       <section class="card shadow-sm border-0 mb-3">
         <div class="card-body p-4"><h2 class="section-title">Share your summary</h2>
         <p class="text-secondary">Creates a SMART Health Link and hosts the encrypted summary on the public SHL demo server so you can scan right away.</p>
