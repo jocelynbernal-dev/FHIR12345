@@ -641,7 +641,11 @@
       // In FHIR R4, CarePlan.addresses identifies the conditions the plan
       // is intended to address. reasonCode/reasonReference are not R4 fields.
       return (carePlan.addresses || []).map(function (reference) {
-        if (reference.display) return reference.display;
+        if (reference.display) {
+          return /^\d+$/.test(reference.display.trim())
+            ? "Not recorded"
+            : reference.display;
+        }
 
         var referenceId = reference.reference
           ? reference.reference.split("/").pop()
@@ -651,9 +655,16 @@
           return problem.id === referenceId;
         });
 
-        return (matchingProblem && codeText(matchingProblem.code))
-          || referenceId
-          || "";
+        var resolvedReason = matchingProblem
+          ? codeText(matchingProblem.code)
+          : "";
+
+        // Do not display a raw FHIR resource ID as a clinical reason.
+        if (!resolvedReason || /^\d+$/.test(resolvedReason.trim())) {
+          return "Not recorded";
+        }
+
+        return resolvedReason;
       }).filter(Boolean).join("; ");
     }
 
