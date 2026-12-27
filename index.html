@@ -43,9 +43,9 @@
     body { background: #f4f7fb; color: #243247; }
     .app-header { background: #fff; border-bottom: 3px solid var(--he-teal); }
     .app-brand { line-height: 1; }
-    .app-logo { display: block; height: 120px; width: auto; max-width: min(100%, 720px); object-fit: contain; }
+    .app-logo { display: block; height: 160px; width: auto; max-width: min(100%, 900px); object-fit: contain; margin-inline: auto; }
     @media (max-width: 575.98px) {
-      .app-logo { height: 92px; max-width: min(100%, 480px); }
+      .app-logo { height: 120px; max-width: min(100%, 560px); }
     }
     .app-shell { max-width: 1100px; }
     .page-intro { max-width: 720px; margin-inline: auto; text-align: center; }
@@ -109,11 +109,11 @@
 <body>
   <header class="app-header py-2 mb-3">
     <div class="container app-shell">
-      <div class="d-flex flex-wrap justify-content-between align-items-center gap-2">
-        <a class="app-brand d-inline-flex align-items-center text-decoration-none" href="./" aria-label="My Health Notes home">
+      <div class="d-flex flex-column align-items-center gap-2">
+        <a class="app-brand d-flex justify-content-center align-items-center text-decoration-none w-100" href="./" aria-label="My Health Notes home">
           <img src="./My%20Health%20Notes%20Logo.png" class="app-logo" alt="My Health Notes">
         </a>
-        <div class="d-flex flex-column align-items-end gap-1">
+        <div class="d-flex flex-column align-items-end gap-1 align-self-end">
           <a class="btn btn-outline-primary btn-sm" href="./health.html">Health check</a>
           <a class="btn btn-outline-secondary btn-sm" href="./" id="sign-out" hidden>Sign out</a>
         </div>
