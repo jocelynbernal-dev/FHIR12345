@@ -13,16 +13,25 @@
 </head>
 <body>
   <header class="bg-white border-bottom py-3 mb-4">
-    <div class="container app-shell">
+    <div class="container app-shell d-flex flex-wrap justify-content-between align-items-center gap-2">
       <a class="navbar-brand fw-semibold text-primary text-decoration-none" href="./">My Health Summary</a>
+      <a class="btn btn-outline-primary btn-sm" href="./index.html">Patient dashboard</a>
     </div>
   </header>
-  <main class="container app-shell">
+  <main class="container app-shell pb-5">
+    <div class="mb-4">
+      <p class="text-primary text-uppercase fw-semibold small mb-2">Patient portal</p>
+      <h1 class="h2 fw-bold mb-2">Health Check</h1>
+      <p class="text-secondary mb-0">Confirm that your GitHub Pages site is available and navigate to your SMART on FHIR patient dashboard.</p>
+    </div>
     <div class="card health-check-card border-0 shadow-sm">
       <div class="card-body p-4 p-md-5">
-        <span class="badge rounded-pill text-bg-success mb-3">Page available</span>
-        <h1 class="h2 fw-bold mb-2">Health Check</h1>
-        <p class="text-secondary mb-4">This page loaded successfully from your GitHub Pages site. Use the link below to return to your patient dashboard.</p>
+        <div class="alert alert-success d-flex align-items-center gap-2" role="status">
+          <span class="badge rounded-pill text-bg-success">Available</span>
+          <span>This page loaded successfully from your GitHub Pages site.</span>
+        </div>
+        <h2 class="h5 fw-semibold mb-2">Continue to your health summary</h2>
+        <p class="text-secondary mb-4">Your patient dashboard is where you can sign in and view the FHIR information made available by your connected server.</p>
         <div class="d-flex flex-wrap gap-2">
           <a class="btn btn-primary" href="./index.html">Go to My Health Summary</a>
           <a class="btn btn-outline-secondary" href="./launch.html">Sign in</a>
