@@ -76,7 +76,22 @@
       </section>
 
       <div class="row g-3 mb-3">
-        <div class="col-12"><section class="card summary-card shadow-sm border-0"><div class="card-body"><h2 class="section-title">Problems</h2><div class="table-responsive"><table class="table table-striped table-hover align-middle mb-0"><thead class="table-light"><tr><th scope="col">Problem</th><th scope="col">Clinical status</th><th scope="col">Onset date</th></tr></thead><tbody id="problems"><tr><td colspan="3" class="text-secondary">Loading…</td></tr></tbody></table></div></div></section></div>
+        <div class="col-12"><section class="card summary-card shadow-sm border-0"><div class="card-body"><h2 class="section-title">Problems</h2><div class="table-responsive"><table class="table table-striped table-hover align-middle mb-0"><thead class="table-light"><tr>
+          <th scope="col">Problem</th>
+          <th scope="col">
+            <label for="clinical-status-filter" class="form-label mb-1">Clinical status</label>
+            <select id="clinical-status-filter" class="form-select form-select-sm" aria-label="Filter problems by clinical status">
+              <option value="">All statuses</option>
+              <option value="active">Active</option>
+              <option value="recurrence">Recurrence</option>
+              <option value="relapse">Relapse</option>
+              <option value="inactive">Inactive</option>
+              <option value="remission">Remission</option>
+              <option value="resolved">Resolved</option>
+            </select>
+          </th>
+          <th scope="col">Onset date</th>
+        </tr></thead><tbody id="problems"><tr><td colspan="3" class="text-secondary">Loading…</td></tr></tbody></table></div></div></section></div>
         <div class="col-12"><section class="card summary-card shadow-sm border-0"><div class="card-body"><h2 class="section-title">Care plans</h2><div class="table-responsive"><table class="table table-striped table-hover align-middle mb-0"><thead class="table-light"><tr><th scope="col">Category</th><th scope="col">Reason</th><th scope="col">Activity</th><th scope="col">Period</th><th scope="col">Clinical status</th></tr></thead><tbody id="care-plans"><tr><td colspan="5" class="text-secondary">Loading…</td></tr></tbody></table></div></div></section></div>
       </div>
 
@@ -275,6 +290,7 @@
 
     function fillProblems(items) {
       var tableBody = document.getElementById("problems");
+      var statusFilter = document.getElementById("clinical-status-filter");
       tableBody.textContent = "";
 
       if (!items.length) {
@@ -288,15 +304,6 @@
         return;
       }
 
-      var clinicalStatuses = [
-        { value: "active", label: "Active" },
-        { value: "recurrence", label: "Recurrence" },
-        { value: "relapse", label: "Relapse" },
-        { value: "inactive", label: "Inactive" },
-        { value: "remission", label: "Remission" },
-        { value: "resolved", label: "Resolved" }
-      ];
-
       items.forEach(function (resource) {
         var row = document.createElement("tr");
         var problemCell = document.createElement("td");
@@ -305,43 +312,16 @@
 
         problemCell.textContent = codeText(resource.code) || "Problem";
 
-        var statusSelect = document.createElement("select");
-        statusSelect.className = "form-select form-select-sm";
-        statusSelect.setAttribute("aria-label", "Clinical status for " + (codeText(resource.code) || "problem"));
-
         var currentStatusCoding = resource.clinicalStatus
           && resource.clinicalStatus.coding
           && resource.clinicalStatus.coding[0];
-        var currentStatus = currentStatusCoding
+        var currentStatusCode = currentStatusCoding
           ? (currentStatusCoding.code || currentStatusCoding.display || "")
           : (resource.clinicalStatus && resource.clinicalStatus.text) || "";
+        var normalizedStatus = String(currentStatusCode).toLowerCase();
 
-        var placeholder = document.createElement("option");
-        placeholder.value = "";
-        placeholder.textContent = "Not recorded";
-        statusSelect.appendChild(placeholder);
-
-        clinicalStatuses.forEach(function (status) {
-          var option = document.createElement("option");
-          option.value = status.value;
-          option.textContent = status.label;
-          statusSelect.appendChild(option);
-        });
-
-        var normalizedStatus = String(currentStatus).toLowerCase();
-        var matchingStatus = clinicalStatuses.find(function (status) {
-          return status.value === normalizedStatus || status.label.toLowerCase() === normalizedStatus;
-        });
-        statusSelect.value = matchingStatus ? matchingStatus.value : "";
-        if (!matchingStatus && currentStatus) {
-          var otherStatus = document.createElement("option");
-          otherStatus.value = "__other__";
-          otherStatus.textContent = currentStatus;
-          otherStatus.selected = true;
-          statusSelect.appendChild(otherStatus);
-        }
-
-        clinicalStatusCell.appendChild(statusSelect);
+        row.setAttribute("data-clinical-status", normalizedStatus);
+        clinicalStatusCell.textContent = codeText(resource.clinicalStatus) || "Not recorded";
 
         var onset = resource.onsetDateTime
           || resource.onsetDate
@@ -357,6 +337,19 @@
         row.appendChild(clinicalStatusCell);
         row.appendChild(onsetCell);
         tableBody.appendChild(row);
+      });
+
+      statusFilter.addEventListener("change", filterProblemsByClinicalStatus);
+      filterProblemsByClinicalStatus();
+    }
+
+    function filterProblemsByClinicalStatus() {
+      var selectedStatus = document.getElementById("clinical-status-filter").value;
+      var rows = document.querySelectorAll("#problems tr[data-clinical-status]");
+
+      rows.forEach(function (row) {
+        var rowStatus = row.getAttribute("data-clinical-status");
+        row.hidden = selectedStatus !== "" && rowStatus !== selectedStatus;
       });
     }
 
