@@ -471,7 +471,7 @@
         periodCell.textContent = carePlanPeriod(carePlan);
         // FHIR R4 CarePlan uses the required workflow field "status";
         // it does not define a separate clinicalStatus element.
-        statusCell.textContent = carePlan.status ? carePlan.status.replace(/-/g, " ").replace(/\\b\\w/g, function (letter) { return letter.toUpperCase(); }) : "Not recorded";
+        statusCell.textContent = carePlan.status ? carePlan.status.replace(/-/g, " ").replace(/\b\w/g, function (letter) { return letter.toUpperCase(); }) : "Not recorded";
         row.setAttribute("data-care-plan-status", String(carePlan.status || "").toLowerCase());
 
         row.appendChild(categoryCell);
