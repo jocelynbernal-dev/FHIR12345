@@ -137,8 +137,6 @@ The application uses:
 
 The application accounts for fields that may be missing, incomplete, or difficult to interpret.
 
-Examples include:
-
 - Missing or unavailable patient information is not assumed or fabricated.
 - Condition records are organized using their available onset dates. Records without usable onset dates are placed after records with dates.
 - CarePlan reasons that cannot be resolved to a meaningful condition display **"Not recorded"** rather than an unresolved identifier.
@@ -158,7 +156,7 @@ The application organizes and displays available information but does not indepe
 
 ### Synthetic and Test Data
 
-The application is designed to be tested using synthetic or test patient records from a compatible SMART on FHIR testing environment, such as the SMART Health IT sandbox.
+The application is designed to be tested using test patient records from the SMART Health IT sandbox.
 
 Test records should be used for development and demonstrations rather than real patient information. The application should not be assumed to be approved for production use with protected health information.
 
@@ -174,7 +172,7 @@ Authorization tokens and patient information should be handled carefully and sho
 
 The My Notes feature uses browser `localStorage` to save personal notes associated with the signed-in patient's FHIR ID.
 
-Important limitations include:
+Important limitations:
 
 - Notes remain available when the same patient signs in again using the same browser profile and device.
 - Notes are not sent to the FHIR server.
@@ -209,19 +207,3 @@ This feature supports more convenient electronic sharing of patient information 
 
 The generated SMART Health Link and QR code should be shared carefully because they provide access to sensitive health information.
 
----
-
-## Project Structure
-
-| File | Description |
-|---|---|
-| `launch.html` | Starts the SMART on FHIR sign-in and authorization process. |
-| `index.html` | Main patient dashboard, FHIR data display, My Notes, and health information sharing. |
-| `health.html` | Health Check page. |
-| `My Health Notes Logo.png` | Application logo. |
-
-## Application Link
-
-[My Health Notes — GitHub Pages](https://jocelynbernal-dev.github.io/FHIR12345/)
-
-**Application slogan:** Your Health, Your Plan, Your Power.
