@@ -24,7 +24,7 @@ The patient signs in against the SMART Health IT R4 sandbox. After signing in th
 1. **First URL to open:**  
    [My Health Notes – Launch](https://jocelynbernal-dev.github.io/FHIR12345/launch.html)
 
-2. **Sandbox or launcher:**  
+2. **Sandbox:**  
    Use the [SMART Health IT Sandbox](https://launch.smarthealthit.org/) with the **FHIR R4** environment.
 
 3. **Launch mode:**  
@@ -45,7 +45,7 @@ The patient signs in against the SMART Health IT R4 sandbox. After signing in th
 5. **Launch steps:**
    1. Open the My Health Notes launch URL.
    2. Wait for the app to redirect to the SMART Health IT Sandbox.
-   3. Select or sign in with a synthetic test patient.
+   3. Select and/or sign in with a synthetic test patient.
    4. Review and authorize the requested access.
    5. Wait for the sandbox to redirect back to My Health Notes.
    6. Explore the Patient Information, Problems & Conditions, Care Plans, My Notes, and Share sections.
