@@ -18,6 +18,41 @@ The patient signs in against the SMART Health IT R4 sandbox. After signing in th
 | `README.md` | Publishing instructions and how to sign in. |
 | `My Health Notes Logo.png` | Application logo. |
 
+
+### Launch Instructions
+
+1. **First URL to open:**  
+   [My Health Notes – Launch](https://jocelynbernal-dev.github.io/FHIR12345/launch.html)
+
+2. **Sandbox or launcher:**  
+   Use the [SMART Health IT Sandbox](https://launch.smarthealthit.org/) with the **FHIR R4** environment.
+
+3. **Launch mode:**  
+   Select **Patient Standalone Launch** and use a synthetic test patient.
+
+4. **Public configuration values:**
+
+   | Setting | Value |
+   |---|---|
+   | FHIR Version | R4 |
+   | Client ID | `my_web_app` |
+   | Redirect URI | `https://jocelynbernal-dev.github.io/FHIR12345/index.html` |
+   | SMART Scopes | `launch/patient openid fhirUser patient/Patient.read patient/Condition.read patient/CarePlan.read` |
+   | FHIR Server | SMART Health IT R4 Sandbox |
+
+   The app automatically generates its sandbox configuration and authorization request. No client secret or manual configuration is required.
+
+5. **Launch steps:**
+   1. Open the My Health Notes launch URL.
+   2. Wait for the app to redirect to the SMART Health IT Sandbox.
+   3. Select or sign in with a synthetic test patient.
+   4. Review and authorize the requested access.
+   5. Wait for the sandbox to redirect back to My Health Notes.
+   6. Explore the Patient Information, Problems & Conditions, Care Plans, My Notes, and Share sections.
+
+6. **Expected successful launch:**  
+   The My Health Notes dashboard should appear with the application logo, the slogan **"Your Health, Your Plan, Your Power,"** and the patient's information. The dashboard should display available Conditions and Care Plans, a personal notes section, and the option to generate a shareable health summary. The records displayed will depend on the selected test patient's available FHIR data.
+
 ---
 
 ## Requirement 1: Working App and Clear Purpose
