@@ -4,7 +4,7 @@
 My Health Notes is a patient-facing SMART on FHIR web application designed to help patients access, understand, organize, and share selected information from their electronic health records. It also provides a convenient place for patients to write personal health notes to prepare for discussions with their healthcare team. 
 The patient signs in against the SMART Health IT R4 sandbox. After signing in through a compatible SMART on FHIR authorization server, patients can access the FHIR information made available to the application. The application builds an International Patient Summary from that record including patient information, health conditions, and care plans, and can create a SMART Health Link for it. 
 
-**App** [My Health Notes](https://jocelynbernal-dev.github.io/MyHealthNotes/)
+**App** 
 **Repository** [jocelynbernal-dev/MyHealthNotes](https://github.com/jocelynbernal-dev/MyHealthNotes)
 
 ## Files
@@ -22,7 +22,7 @@ The patient signs in against the SMART Health IT R4 sandbox. After signing in th
 ### Launch Instructions
 
 1. **First URL to open:**  
-   [My Health Notes – Launch](https://jocelynbernal-dev.github.io/FHIR12345/launch.html)
+   [My Health Notes](https://jocelynbernal-dev.github.io/MyHealthNotes/)
 
 2. **Sandbox:**  
    Use the [SMART Health IT Sandbox](https://launch.smarthealthit.org/) with the **FHIR R4** environment.
@@ -36,7 +36,7 @@ The patient signs in against the SMART Health IT R4 sandbox. After signing in th
    |---|---|
    | FHIR Version | R4 |
    | Client ID | `my_web_app` |
-   | Redirect URI | `https://jocelynbernal-dev.github.io/FHIR12345/index.html` |
+   | Redirect URI | `https://jocelynbernal-dev.github.io/MyHealthNotes/index.html` |
    | SMART Scopes | `launch/patient openid fhirUser patient/Patient.read patient/Condition.read patient/CarePlan.read` |
    | FHIR Server | SMART Health IT R4 Sandbox |
 
