@@ -4,9 +4,6 @@
 My Health Notes is a patient-facing SMART on FHIR web application designed to help patients access, understand, organize, and share selected information from their electronic health records. It also provides a convenient place for patients to write personal health notes to prepare for discussions with their healthcare team. 
 The patient signs in against the SMART Health IT R4 sandbox. After signing in through a compatible SMART on FHIR authorization server, patients can access the FHIR information made available to the application. The application builds an International Patient Summary from that record including patient information, health conditions, and care plans, and can create a SMART Health Link for it. 
 
-**App** 
-**Repository** [jocelynbernal-dev/MyHealthNotes](https://github.com/jocelynbernal-dev/MyHealthNotes)
-
 ## Files
 
 | File | Purpose |
